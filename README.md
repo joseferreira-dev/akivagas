@@ -1,16 +1,114 @@
 # AkiVagas
-**Projeto de um Website de Vagas de Emprego**
 
-Link: [AkiVagas](https://joseferreira-dev.github.io/akivagas/index.html)
+**Portal de vagas de emprego** — reescrito do zero com Node.js, TypeScript e React.
 
-## Linguagens/Tecnologias Utilizadas
-- HTML
-- CSS
-- JavaScript (somente para o menu mobile)
-- Media Queries (responsividade)
+O projeto antigo (HTML/CSS/JS estático) foi substituído por uma aplicação full-stack com
+visual e estrutura reformulados, inspirados no site de referência.
 
-## Imagens do site em diferentes tamanhos de tela
-Largura das telas de exemplo: 1920px, 1440px, 1024px, 768px, 576px e 425px
+## Stack
 
+| Camada    | Tecnologia |
+| --------- | ---------- |
+| Frontend  | React 19 + TypeScript + Vite + React Router 7 + Tailwind CSS 4 |
+| Backend   | Node.js + Express 5 + TypeScript |
+| Banco     | SQLite (better-sqlite3) |
+| Auth      | JWT em cookie httpOnly + bcrypt |
 
-![screen](/img/screens.png)
+## Como rodar
+
+```bash
+npm install
+npm run dev        # API (http://localhost:3001) + frontend (http://localhost:5173)
+```
+
+Abra <http://localhost:5173>. Na primeira execução o banco é criado em `data/` e
+semeado com 8 empresas e 14 vagas de exemplo.
+
+### Contas de demonstração
+
+| Perfil     | E-mail                    | Senha       | O que faz                                            |
+| ---------- | ------------------------- | ----------- | ---------------------------------------------------- |
+| Candidato  | `candidato@akivagas.com`  | `senha1234` | Busca vagas, candidata-se e acompanha as etapas       |
+| Empresa    | `empresa@akivagas.com`    | `senha1234` | Dona da empresa **Nubank**, gerencia equipe e permissões |
+| Recrutador | `recrutador@akivagas.com` | `senha1234` | Vinculado à Nubank, publica vagas e move candidaturas |
+
+As contas e o conteúdo dos painéis (candidaturas, vagas salvas, funil e vagas
+publicadas) são recriadas automaticamente caso o banco em `data/` seja apagado. Na
+tela de **Entrar** há um atalho que preenche os dados com um clique.
+
+### Outros comandos
+
+```bash
+npm run build      # valida os tipos e gera o build em dist/
+npm start          # sobe só a API (e serve dist/ se ele existir)
+npm run seed       # recria os dados de exemplo (apenas se o banco estiver vazio)
+npm test           # renderiza todas as rotas e falha se alguma quebrar
+npm run test:api   # testa a API (requer a API rodando)
+npm run test:resume # testa o CRUD do currículo (requer a API rodando)
+npm run test:company # testa o perfil e a página da empresa (requer a API rodando)
+```
+
+## Tipos de usuário
+
+| Papel       | Cadastro                       | Permissões                                                        |
+| ----------- | ------------------------------ | ----------------------------------------------------------------- |
+| **Candidato**  | Livre                        | Buscar/candidatar-se, salvar vagas, currículo e conta             |
+| **Empresa**    | Cria a empresa (nome, setor)  | Tudo: publica vagas, vê o funil e **gerencia recrutadores**       |
+| **Recrutador** | Informa o **código de convite** da empresa | Entra na empresa com permissões concedidas pela conta Empresa |
+
+### Permissões concedidas pela empresa ao recrutador
+
+- **Publicar vagas** — cria e reativa/encerra vagas da empresa
+- **Gerenciar etapas** — move candidatos entre enviada → em análise → entrevista → aprovada / não selecionado
+- **Ver candidatos** — acessa a lista e o funil das vagas
+
+A conta **Empresa** sempre tem todas as permissões. O código de convite é gerado no
+cadastro da empresa e aparece no painel e na página **Equipe**.
+
+## Estrutura
+
+```
+server/            API Express
+  index.ts         rotas, cookie, serving do dist/
+  db.ts            schema do SQLite (users, companies, jobs, applications, saved_jobs)
+  seed.ts          dados de exemplo + contas de demonstração
+  auth.ts          JWT, hash de senha, permissões e middlewares
+  routes/          auth, jobs, applications, resume, companies, dashboard
+src/               aplicação React
+  components/      header, footer, cards, shell do painel, currículo (editor e preview)
+  pages/           home, vagas, detalhe, empresas, login, painéis, currículo público
+  lib/             cliente HTTP, sessão, formatação, tipos
+public/assets/      imagens e ícones do layout
+scripts/            checagem de renderização e teste da API
+```
+
+## Funcionalidades
+
+- **Largura padronizada**: todas as telas (portal e painéis) usam o mesmo container de 1232px
+- **Busca dentro do painel**: campo fixo no topo do painel do candidato, da empresa e do
+  recrutador — os resultados aparecem ali mesmo, sem sair do painel, e o detalhe da vaga
+  também abre dentro do painel com botão de volta aos resultados
+- **Busca de vagas** com filtros por palavra-chave, localização e tipo de contratação
+- **Detalhe da vaga** com requisitos, benefícios, candidatura e vagas semelhantes
+- **Página própria da empresa**: perfil da empresa (nome, segmento, localização, site,
+  descrição) montado pela própria conta Empresa em `/dashboard/company` — apresentação,
+  missão e valores, **benefícios**, **destaques em números** e **redes sociais**, com
+  estado de **rascunho → publicar** e pré-visualização. A página pública fica em
+  `/empresa/:slug`, aparece no diretório e lista as vagas abertas da empresa
+- **Diretório de empresas** com vagas abertas por companhia
+- **Contas** de candidato, recrutador e empresa (cadastro, login e logout)
+- **Painel do candidato**: candidaturas com etapas, vagas salvas e força do perfil
+- **Currículo (construtor completo)**: 8 seções — contato, resumo, habilidades,
+  experiência, formação, projetos, certificações e idiomas — com **edição em tempo real**
+  (o preview atualiza enquanto você digita), ordenação ↑↓, **imprimir/salvar PDF** e
+  **link público compartilhável** em `/curriculo/:slug`
+- **Conta**: atualização de dados profissionais
+- **Painel da empresa/recrutador**: métricas, vagas publicadas, encerramento e reativação
+- **Funil de candidaturas** por vaga com movimentação de etapas
+- **Equipe**: código de convite, permissões por recrutador e remoção da equipe
+
+## Layout
+
+O visual segue o site de referência: paleta azul `#005ddc`, tipografia Inter/Poppins,
+largura máxima de 1232px e componentes com estados de hover suaves — com a marca
+**AkiVagas** e todo o conteúdo em português.

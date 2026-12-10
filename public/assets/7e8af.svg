@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="81.0667" height="80" viewBox="0 0 81.0667 80" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Graph">
+<g id="Ellipse 5">
+<use xlink:href="#stroke0_0_1388" fill="#6EABFF"/>
+<mask id="stroke1_0_1388" maskUnits="userSpaceOnUse" x="50" y="2" width="32" height="42" fill="black">
+<rect fill="white" x="50" y="2" width="32" height="42"/>
+<use xlink:href="#stroke0_0_1388"/>
+</mask>
+<path d="M57.1798 3.87742C64.3584 7.29151 70.3569 12.767 74.41 19.6052C78.463 26.4434 80.3867 34.334 79.9355 42.2703L67.9549 41.5892C68.2707 36.0339 66.9241 30.5104 64.087 25.7237C61.2498 20.9369 57.0509 17.1041 52.0259 14.7142L57.1798 3.87742Z" stroke-width="2.13333" stroke-linejoin="round" stroke="white" mask="url(#stroke1_0_1388)"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_1388" d="M57.1798 3.87742C64.3584 7.29151 70.3569 12.767 74.41 19.6052C78.463 26.4433 80.3867 34.334 79.9355 42.2703L67.9549 41.5892C68.2707 36.0339 66.9241 30.5104 64.087 25.7237C61.2498 20.9369 57.0509 17.1041 52.0259 14.7142L57.1798 3.87742Z"/>
+</defs>
+</svg>
