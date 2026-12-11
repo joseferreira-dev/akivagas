@@ -12,6 +12,7 @@ import Jobs from './pages/Jobs'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import PanelJobDetail from './pages/PanelJobDetail'
+import PanelJobs from './pages/PanelJobs'
 import PostJob from './pages/PostJob'
 import PublicResume from './pages/PublicResume'
 import Resume from './pages/Resume'
@@ -43,6 +44,7 @@ export default function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard/account" element={<Account />} />
+          <Route path="/dashboard/vagas" element={<PanelJobs />} />
           <Route path="/dashboard/job/:slug" element={<PanelJobDetail />} />
         </Route>
 

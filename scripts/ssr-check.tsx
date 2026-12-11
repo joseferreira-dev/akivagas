@@ -21,6 +21,7 @@ const routes = [
   '/dashboard/job/desenvolvedor-front-end-react-nubank',
   '/dashboard/job/nao-existe',
   '/dashboard/company',
+  '/dashboard/vagas',
   '/curriculo/ana-souza-7f3a2b',
   '/curriculo/nao-existe',
   '/empresa/nubank',

@@ -6,7 +6,6 @@ import JobCard from '../components/JobCard'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { applicationStatusLabel, formatDate } from '../lib/format'
-import { usePanelSearch } from '../lib/panelSearch'
 import type { Application, Job } from '../lib/types'
 
 interface CandidateData {
@@ -60,7 +59,6 @@ function StatIcon({ index }: { index: number }) {
 
 export default function CandidateDashboardPage() {
   const { user } = useAuth()
-  const { focusSearch } = usePanelSearch()
   const [data, setData] = useState<CandidateData | null>(null)
 
   useEffect(() => {
@@ -80,13 +78,12 @@ export default function CandidateDashboardPage() {
           </p>
           <h1 className="mt-1 text-3xl font-semibold">Bem-vindo de volta, {firstName}</h1>
         </div>
-        <button
-          className="cursor-pointer rounded-lg bg-[#005ddc] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#004eb7]"
-          onClick={focusSearch}
-          type="button"
+        <Link
+          className="rounded-lg bg-[#005ddc] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#004eb7]"
+          to="/dashboard/vagas"
         >
           Buscar vaga
-        </button>
+        </Link>
       </header>
 
       <div className="mt-7 grid gap-4 sm:grid-cols-3">
@@ -117,13 +114,9 @@ export default function CandidateDashboardPage() {
               <h2 className="font-semibold">Candidaturas recentes</h2>
               <p className="mt-1 text-xs text-[#757575]">Acompanhe cada etapa da sua busca</p>
             </div>
-            <button
-              className="cursor-pointer text-sm text-[#005ddc] hover:underline"
-              onClick={focusSearch}
-              type="button"
-            >
+            <Link className="text-sm text-[#005ddc] hover:underline" to="/dashboard/vagas">
               Explorar vagas
-            </button>
+            </Link>
           </div>
           {data && data.applications.length ? (
             <div className="divide-y divide-[#ededed]">
@@ -189,13 +182,9 @@ export default function CandidateDashboardPage() {
         <section className="mt-5 rounded-xl border border-[#ededed] bg-white p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Vagas salvas</h2>
-            <button
-              className="cursor-pointer text-sm text-[#005ddc] hover:underline"
-              onClick={focusSearch}
-              type="button"
-            >
+            <Link className="text-sm text-[#005ddc] hover:underline" to="/dashboard/vagas">
               Ver todas
-            </button>
+            </Link>
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {data.savedJobs.slice(0, 3).map((job, index) => (

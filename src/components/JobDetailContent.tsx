@@ -29,7 +29,7 @@ export default function JobDetailContent({ slug, basePath = '/jobs', backTo }: P
   const [notFound, setNotFound] = useState(false)
 
   const fallbackBack = location.state ? (location.state as { from?: string }).from : null
-  const defaultBack = basePath === '/jobs' ? '/jobs' : '/dashboard'
+  const defaultBack = basePath === '/jobs' ? '/jobs' : '/dashboard/vagas'
   const backHref = backTo ?? fallbackBack ?? defaultBack
 
   useEffect(() => {

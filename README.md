@@ -85,9 +85,10 @@ scripts/            checagem de renderização e teste da API
 ## Funcionalidades
 
 - **Largura padronizada**: todas as telas (portal e painéis) usam o mesmo container de 1232px
-- **Busca dentro do painel**: campo fixo no topo do painel do candidato, da empresa e do
-  recrutador — os resultados aparecem ali mesmo, sem sair do painel, e o detalhe da vaga
-  também abre dentro do painel com botão de volta aos resultados
+- **Área de vagas no painel**: rota dedicada `/dashboard/vagas` com a busca
+  (cargo, empresa ou local) e os resultados **dentro do painel** — nas demais telas
+  do painel a busca não aparece, e o detalhe da vaga também abre no painel com
+  botão de volta aos resultados
 - **Busca de vagas** com filtros por palavra-chave, localização e tipo de contratação
 - **Detalhe da vaga** com requisitos, benefícios, candidatura e vagas semelhantes
 - **Página própria da empresa**: perfil da empresa (nome, segmento, localização, site,
