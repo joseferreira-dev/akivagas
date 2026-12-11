@@ -25,7 +25,7 @@ export default function PostJobForm() {
       })
       setState({ ok: true, message: response.message })
       form.reset()
-      window.setTimeout(() => navigate(`/jobs/${response.job.slug}`), 700)
+      window.setTimeout(() => navigate(`/dashboard/job/${response.job.slug}`), 700)
     } catch (error) {
       const err = error as ApiError
       setState({ ok: false, message: err.message, fieldErrors: err.fieldErrors })

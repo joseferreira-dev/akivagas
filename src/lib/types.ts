@@ -95,7 +95,7 @@ export interface Application {
   id: number
   status: 'submitted' | 'reviewing' | 'interview' | 'accepted' | 'rejected'
   createdAt: string
-  job: { id: number; title: string; companyName: string | null } | null
+  job: { id: number; title: string; companyName: string | null; slug?: string | null } | null
 }
 
 export type ApplicationStatus = Application['status']

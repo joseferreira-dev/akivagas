@@ -37,7 +37,7 @@ const permissionLabels: Array<{ key: keyof Permissions; label: string }> = [
 ]
 
 interface FunnelData {
-  job: { id: number; title: string }
+  job: { id: number; title: string; slug: string }
   applicants: Applicant[]
   byStatus: Record<string, number>
 }
@@ -211,7 +211,7 @@ export default function StaffDashboardPage() {
                   <div className="min-w-0">
                     <Link
                       className="font-medium transition hover:text-[#005ddc]"
-                      to={`/jobs/${job.slug}`}
+                      to={`/dashboard/job/${job.slug}`}
                     >
                       {job.title}
                     </Link>
@@ -318,7 +318,18 @@ export default function StaffDashboardPage() {
         <section className="mt-5 overflow-hidden rounded-xl border border-[#ededed] bg-white">
           <div className="border-b border-[#ededed] p-5">
             <h2 className="font-semibold">
-              Candidatos {funnel ? `— ${funnel.job.title}` : ''}
+              Candidatos
+              {funnel && (
+                <>
+                  {' — '}
+                  <Link
+                    className="text-[#005ddc] hover:underline"
+                    to={`/dashboard/job/${funnel.job.slug}`}
+                  >
+                    {funnel.job.title}
+                  </Link>
+                </>
+              )}
             </h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {funnel &&

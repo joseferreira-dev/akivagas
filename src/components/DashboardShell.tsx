@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import type { Job, Role } from '../lib/types'
 import JobCard from './JobCard'
+import { PanelSearchContext } from '../lib/panelSearch'
 
 interface MenuItem {
   to?: string
@@ -61,11 +62,6 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const [searching, setSearching] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
 
-  function focusSearch() {
-    clearSearch()
-    window.setTimeout(() => searchRef.current?.focus(), 0)
-  }
-
   useEffect(() => {
     setTerm(query)
   }, [query])
@@ -100,10 +96,17 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     setSearchParams(next)
   }
 
-  function clearSearch() {
+  const clearSearch = useCallback(() => {
     setTerm('')
     setSearchParams(new URLSearchParams())
-  }
+  }, [setSearchParams])
+
+  const focusSearch = useCallback(() => {
+    clearSearch()
+    window.setTimeout(() => searchRef.current?.focus(), 0)
+  }, [clearSearch])
+
+  const searchApi = useMemo(() => ({ focusSearch }), [focusSearch])
 
   async function handleLogout() {
     await logout()
@@ -113,6 +116,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const resultsState = { from: `${location.pathname}${location.search}` }
 
   return (
+    <PanelSearchContext.Provider value={searchApi}>
     <main className="min-h-dvh bg-[#f9f9f9] py-4 lg:py-6">
       <div className="mx-auto grid w-full max-w-[1232px] gap-5 px-5 lg:grid-cols-[244px_1fr]">
         <aside className="flex rounded-2xl bg-white p-6 lg:min-h-[calc(100dvh-48px)] lg:flex-col">
@@ -258,5 +262,6 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         </section>
       </div>
     </main>
+    </PanelSearchContext.Provider>
   )
 }

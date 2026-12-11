@@ -12,6 +12,7 @@ interface ApplicationView {
   job_id: number
   title: string | null
   company_name: string | null
+  slug: string | null
 }
 
 dashboardRouter.get('/candidate', requireAuth, requireRole('candidate', 'recruiter'), (req, res) => {
@@ -19,7 +20,7 @@ dashboardRouter.get('/candidate', requireAuth, requireRole('candidate', 'recruit
 
   const applications = db
     .prepare(
-      `SELECT a.id, a.status, a.created_at, a.job_id, j.title, j.company_name
+      `SELECT a.id, a.status, a.created_at, a.job_id, j.title, j.company_name, j.slug
        FROM applications a
        LEFT JOIN jobs j ON j.id = a.job_id
        WHERE a.applicant_id = ?
@@ -47,7 +48,7 @@ dashboardRouter.get('/candidate', requireAuth, requireRole('candidate', 'recruit
       status: item.status,
       createdAt: item.created_at,
       job: item.title
-        ? { id: item.job_id, title: item.title, companyName: item.company_name }
+        ? { id: item.job_id, title: item.title, companyName: item.company_name, slug: item.slug }
         : null,
     })),
     savedJobs: saved.map(toJobDto),

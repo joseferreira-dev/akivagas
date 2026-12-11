@@ -6,6 +6,7 @@ import JobCard from '../components/JobCard'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { applicationStatusLabel, formatDate } from '../lib/format'
+import { usePanelSearch } from '../lib/panelSearch'
 import type { Application, Job } from '../lib/types'
 
 interface CandidateData {
@@ -59,6 +60,7 @@ function StatIcon({ index }: { index: number }) {
 
 export default function CandidateDashboardPage() {
   const { user } = useAuth()
+  const { focusSearch } = usePanelSearch()
   const [data, setData] = useState<CandidateData | null>(null)
 
   useEffect(() => {
@@ -78,12 +80,13 @@ export default function CandidateDashboardPage() {
           </p>
           <h1 className="mt-1 text-3xl font-semibold">Bem-vindo de volta, {firstName}</h1>
         </div>
-        <Link
-          className="rounded-lg bg-[#005ddc] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#004eb7]"
-          to="/jobs"
+        <button
+          className="cursor-pointer rounded-lg bg-[#005ddc] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#004eb7]"
+          onClick={focusSearch}
+          type="button"
         >
           Buscar vaga
-        </Link>
+        </button>
       </header>
 
       <div className="mt-7 grid gap-4 sm:grid-cols-3">
@@ -114,18 +117,31 @@ export default function CandidateDashboardPage() {
               <h2 className="font-semibold">Candidaturas recentes</h2>
               <p className="mt-1 text-xs text-[#757575]">Acompanhe cada etapa da sua busca</p>
             </div>
-            <Link className="text-sm text-[#005ddc]" to="/jobs">
+            <button
+              className="cursor-pointer text-sm text-[#005ddc] hover:underline"
+              onClick={focusSearch}
+              type="button"
+            >
               Explorar vagas
-            </Link>
+            </button>
           </div>
           {data && data.applications.length ? (
             <div className="divide-y divide-[#ededed]">
               {data.applications.map((application) => (
                 <div className="flex items-center justify-between gap-4 p-5" key={application.id}>
                   <div className="min-w-0">
-                    <p className="truncate font-medium">
-                      {application.job?.title ?? 'Oportunidade'}
-                    </p>
+                    {application.job?.slug ? (
+                      <Link
+                        className="truncate font-medium transition hover:text-[#005ddc]"
+                        to={`/dashboard/job/${application.job.slug}`}
+                      >
+                        {application.job.title}
+                      </Link>
+                    ) : (
+                      <p className="truncate font-medium">
+                        {application.job?.title ?? 'Oportunidade'}
+                      </p>
+                    )}
                     <p className="mt-1 truncate text-xs text-[#757575]">
                       {application.job?.companyName ?? 'Empresa'} · {formatDate(application.createdAt)}
                     </p>
@@ -173,13 +189,17 @@ export default function CandidateDashboardPage() {
         <section className="mt-5 rounded-xl border border-[#ededed] bg-white p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Vagas salvas</h2>
-            <Link className="text-sm text-[#005ddc]" to="/jobs">
+            <button
+              className="cursor-pointer text-sm text-[#005ddc] hover:underline"
+              onClick={focusSearch}
+              type="button"
+            >
               Ver todas
-            </Link>
+            </button>
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {data.savedJobs.slice(0, 3).map((job, index) => (
-              <JobCard job={job} index={index} key={job.id} />
+              <JobCard basePath="/dashboard/job" job={job} index={index} key={job.id} />
             ))}
           </div>
         </section>
