@@ -54,7 +54,7 @@ npm run test:company # testa o perfil e a página da empresa (requer a API rodan
 | ----------- | ------------------------------ | ----------------------------------------------------------------- |
 | **Candidato**  | Livre                        | Buscar/candidatar-se, salvar vagas, currículo e conta             |
 | **Empresa**    | Cria a empresa (nome, setor)  | Tudo: publica vagas, vê o funil e **gerencia recrutadores**       |
-| **Recrutador** | Informa o **código de convite** da empresa | Entra na empresa com permissões concedidas pela conta Empresa |
+| **Recrutador** | Informa o **código de convite** da empresa | Entra na empresa com permissões concedidas pela conta Empresa — e também **monta currículo e se candidata a vagas** |
 
 ### Permissões concedidas pela empresa ao recrutador
 
@@ -102,6 +102,9 @@ scripts/            checagem de renderização e teste da API
   experiência, formação, projetos, certificações e idiomas — com **edição em tempo real**
   (o preview atualiza enquanto você digita), ordenação ↑↓, **imprimir/salvar PDF** e
   **link público compartilhável** em `/curriculo/:slug`
+  - Disponível para **candidatos e recrutadores** (um recrutador também pode ser
+    candidato: ele monta currículo, se candidata a vagas e acompanha tudo em
+    *Minhas candidaturas*)
 - **Conta**: atualização de dados profissionais
 - **Painel da empresa/recrutador**: métricas, vagas publicadas, encerramento e reativação
 - **Funil de candidaturas** por vaga com movimentação de etapas

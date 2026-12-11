@@ -22,8 +22,11 @@ export default function JobActions({ jobId, applied: initialApplied, saved: init
       navigate('/login')
       return false
     }
-    if (user.role !== 'candidate') {
-      setState({ ok: false, message: 'Entre com uma conta de candidato para candidatar-se.' })
+    if (user.role === 'company') {
+      setState({
+        ok: false,
+        message: 'Contas de empresa não se candidatam — use uma conta de candidato ou recrutador.',
+      })
       return false
     }
     return true

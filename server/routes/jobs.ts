@@ -198,7 +198,7 @@ jobsRouter.post('/', requirePermission('postJobs'), (req, res) => {
   res.status(201).json({ message: 'Sua vaga está no ar.', job: job ? toJobDto(job) : null })
 })
 
-jobsRouter.post('/:id/apply', requireAuth, requireRole('candidate'), (req, res) => {
+jobsRouter.post('/:id/apply', requireAuth, requireRole('candidate', 'recruiter'), (req, res) => {
   const job = db.prepare('SELECT * FROM jobs WHERE id = ?').get(Number(req.params.id)) as
     | JobRow
     | undefined
@@ -222,7 +222,7 @@ jobsRouter.post('/:id/apply', requireAuth, requireRole('candidate'), (req, res) 
   res.status(201).json({ message: 'Candidatura enviada com sucesso.' })
 })
 
-jobsRouter.post('/:id/save', requireAuth, requireRole('candidate'), (req, res) => {
+jobsRouter.post('/:id/save', requireAuth, requireRole('candidate', 'recruiter'), (req, res) => {
   const job = db.prepare('SELECT id FROM jobs WHERE id = ?').get(Number(req.params.id))
   if (!job) {
     res.status(404).json({ message: 'Vaga não encontrada.' })

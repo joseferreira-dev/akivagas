@@ -14,7 +14,7 @@ interface ApplicationView {
   company_name: string | null
 }
 
-dashboardRouter.get('/candidate', requireAuth, requireRole('candidate'), (req, res) => {
+dashboardRouter.get('/candidate', requireAuth, requireRole('candidate', 'recruiter'), (req, res) => {
   const userId = req.user!.id
 
   const applications = db

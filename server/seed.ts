@@ -677,6 +677,7 @@ export function ensureDemoAccounts() {
 
   seedDemoActivity(companyId)
   seedDemoResume()
+  seedRecruiterResume()
   seedDemoCompanyPage(companyId)
 }
 
@@ -863,6 +864,156 @@ function seedDemoResume() {
   run()
 }
 
+/** Currículo do recrutador de demonstração (um recrutador também pode ser candidato). */
+function seedRecruiterResume() {
+  const recruiter = db
+    .prepare("SELECT id FROM users WHERE email = 'recrutador@akivagas.com'")
+    .get() as { id: number } | undefined
+  if (!recruiter) return
+
+  const hasExperience = db
+    .prepare('SELECT 1 FROM resume_experiences WHERE user_id = ?')
+    .get(recruiter.id)
+  if (hasExperience) return
+
+  db.prepare('UPDATE users SET resume_slug = ?, website = ?, headline = ?, location = ?, phone = ?, bio = ?, skills = ? WHERE id = ?').run(
+    'carlos-ferreira-5b8e21',
+    'https://linkedin.com/in/carlosferreira',
+    'Recrutador de Tecnologia',
+    'São Paulo, SP',
+    '+55 (11) 97777-5678',
+    'Recrutador de tecnologia há 8 anos, com foco em vagas de engenharia, design e produto. Gosto de processos simples, feedback honesto e de conectar pessoas a times onde elas crescem.',
+    JSON.stringify([
+      'Recrutamento técnico',
+      'Entrevistas por competências',
+      'Employer branding',
+      'People analytics',
+      'Onboarding',
+    ]),
+    recruiter.id,
+  )
+
+  const addExperience = db.prepare(
+    `INSERT INTO resume_experiences
+       (user_id, company, role, location, start_date, end_date, is_current, description, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+  const addEducation = db.prepare(
+    `INSERT INTO resume_educations
+       (user_id, institution, degree, field_of_study, start_date, end_date, is_current, description, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+  const addLanguage = db.prepare(
+    'INSERT INTO resume_languages (user_id, language, level, sort_order) VALUES (?, ?, ?, ?)',
+  )
+  const addProject = db.prepare(
+    `INSERT INTO resume_projects
+       (user_id, name, role, url, start_date, end_date, description, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+  const addCertification = db.prepare(
+    `INSERT INTO resume_certifications
+       (user_id, name, issuer, date, credential_id, url, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  )
+
+  const run = db.transaction(() => {
+    const id = recruiter.id
+
+    addExperience.run(
+      id,
+      'Nubank',
+      'Coordenador de Talentos',
+      'São Paulo, SP',
+      '2022-03',
+      null,
+      1,
+      'Liderança do time de contratações de tecnologia, com 120+ vagas por ano. Estruturação do funil, entrevistas por competências e programa de onboarding para novos contratados.',
+      1,
+    )
+    addExperience.run(
+      id,
+      'iFood',
+      'Analista de Recrutamento Sênior',
+      'Campinas, SP',
+      '2019-02',
+      '2022-02',
+      0,
+      'Responsável por vagas de engenharia e produto, parceria com hiring managers e adoção de people analytics para reduzir o tempo de contratação em 30%.',
+      2,
+    )
+    addExperience.run(
+      id,
+      'TOTVS',
+      'Assistente de Recrutamento e Seleção',
+      'São Paulo, SP',
+      '2016-08',
+      '2019-01',
+      0,
+      'Triagem de currículos, agendamento de entrevistas e apoio na integração de novos colaboradores.',
+      3,
+    )
+
+    addEducation.run(
+      id,
+      'Fundação Getulio Vargas',
+      'Especialização',
+      'Gestão de Pessoas',
+      '2021-03',
+      '2022-12',
+      0,
+      'Foco em cultura, desenvolvimento e retenção de talentos.',
+      1,
+    )
+    addEducation.run(
+      id,
+      'Universidade de São Paulo',
+      'Bacharelado',
+      'Administração',
+      '2012-08',
+      '2016-07',
+      0,
+      null,
+      2,
+    )
+
+    addLanguage.run(id, 'Português', 'Nativo', 1)
+    addLanguage.run(id, 'Inglês', 'Avançado', 2)
+
+    addProject.run(
+      id,
+      'Programa de mentoria em tecnologia',
+      'Idealizador',
+      null,
+      '2023-01',
+      null,
+      'Programa interno que conecta pessoas seniores a quem está começando na carreira, com 40 mentorias realizadas até agora.',
+      1,
+    )
+
+    addCertification.run(
+      id,
+      'Recrutamento e Seleção Baseado em Competências',
+      'FGV',
+      '2023-04',
+      null,
+      null,
+      1,
+    )
+    addCertification.run(
+      id,
+      'People Analytics na prática',
+      'Alura',
+      '2024-08',
+      null,
+      null,
+      2,
+    )
+  })
+
+  run()
+}
+
 /** Preenche os painéis: candidaturas em etapas diferentes, vagas salvas e vagas publicadas. */
 function seedDemoActivity(companyId: number) {
   const apply = db.prepare(
@@ -911,6 +1062,13 @@ function seedDemoActivity(companyId: number) {
         'designer-ui-ux-quintoandar',
         'reviewing',
         'Portfólio com produtos digitais publicados e prática em pesquisa com usuários.',
+      ],
+      [
+        // O recrutador também é candidato
+        'recrutador@akivagas.com',
+        'gerente-de-projeto-magalu',
+        'submitted',
+        'Sou recrutador de tecnologia há 8 anos e quero migrar para gestão de pessoas de produto.',
       ],
     ]
 

@@ -46,7 +46,7 @@ export default function App() {
           <Route path="/dashboard/job/:slug" element={<PanelJobDetail />} />
         </Route>
 
-        <Route element={<ProtectedRoute roles={['candidate']} />}>
+        <Route element={<ProtectedRoute roles={['candidate', 'recruiter']} />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/dashboard/resume" element={<Resume />} />
         </Route>

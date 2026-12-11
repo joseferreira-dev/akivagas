@@ -249,7 +249,8 @@ function buildResume(userId: number, user: Record<string, unknown>) {
 
 // ---------------------------------------------------------------- dono
 
-resumeRouter.use(requireAuth, requireRole('candidate'))
+// Candidatos e recrutadores podem montar currículo (um recrutador também é candidato).
+resumeRouter.use(requireAuth, requireRole('candidate', 'recruiter'))
 
 resumeRouter.get('/', (req, res) => {
   const userId = req.user!.id

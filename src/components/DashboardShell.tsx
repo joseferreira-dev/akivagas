@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import type { ReactNode } from 'react'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import type { Job } from '../lib/types'
+import type { Job, Role } from '../lib/types'
 import JobCard from './JobCard'
 
 interface MenuItem {
@@ -16,21 +16,25 @@ interface MenuItem {
   permission?: 'postJobs' | 'manageStages' | 'viewCandidates'
   /** Some itens são exclusivos da conta dona da empresa. */
   ownerOnly?: boolean
+  /** Some itens aparecem só para determinados papéis. */
+  roles?: Role[]
 }
 
 const candidateItems: MenuItem[] = [
   { to: '/dashboard', label: 'Painel', icon: '27a49.svg' },
   { to: '/dashboard/resume', label: 'Meu currículo', icon: '6696e.svg' },
-  { action: 'search', label: 'Buscar vagas', icon: 'b135c.svg' },
+  { action: 'search', label: 'Buscar vagas', icon: 'f4b63.svg' },
   { to: '/dashboard/account', label: 'Conta', icon: '6a837.svg' },
 ]
 
 const staffItems: MenuItem[] = [
   { to: '/dashboard/staff', label: 'Painel', icon: '27a49.svg' },
+  { to: '/dashboard', label: 'Minhas candidaturas', icon: 'b135c.svg', roles: ['recruiter'] },
   { to: '/dashboard/post-job', label: 'Publicar vaga', icon: '393d1.svg', permission: 'postJobs' },
+  { to: '/dashboard/resume', label: 'Meu currículo', icon: '6696e.svg', roles: ['recruiter'] },
   { to: '/dashboard/company', label: 'Página da empresa', icon: '3976c.svg', ownerOnly: true },
   { to: '/dashboard/team', label: 'Equipe', icon: 'b135c.svg', ownerOnly: true },
-  { action: 'search', label: 'Buscar vagas', icon: '6696e.svg' },
+  { action: 'search', label: 'Buscar vagas', icon: 'f4b63.svg' },
   { to: '/dashboard/account', label: 'Conta', icon: '6a837.svg' },
 ]
 
@@ -45,6 +49,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     ? candidateItems
     : staffItems.filter((item) => {
         if (item.ownerOnly && user?.role !== 'company') return false
+        if (item.roles && user && !item.roles.includes(user.role)) return false
         if (!item.permission) return true
         return user?.role === 'company' || user?.permissions?.[item.permission] === true
       })

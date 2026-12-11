@@ -73,7 +73,9 @@ export default function CandidateDashboardPage() {
     <DashboardShell>
       <header className="flex flex-wrap items-center justify-between gap-4 py-2">
         <div>
-          <p className="text-sm text-[#757575]">Área do candidato</p>
+          <p className="text-sm text-[#757575]">
+            {user?.role === 'recruiter' ? 'Minhas candidaturas' : 'Área do candidato'}
+          </p>
           <h1 className="mt-1 text-3xl font-semibold">Bem-vindo de volta, {firstName}</h1>
         </div>
         <Link

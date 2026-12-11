@@ -30,11 +30,24 @@ const login = (email) =>
 // ---------- ACESSO ----------
 check('sem sessão não acessa o currículo', await call('/resume'), 401)
 cookie = ''
-await login('recrutador@akivagas.com')
-check('recrutador não edita currículo', await call('/resume'), 403)
-cookie = ''
 await login('empresa@akivagas.com')
-check('empresa não edita currículo', await call('/resume'), 403)
+check('conta de empresa não edita currículo', await call('/resume'), 403)
+
+// ---------- RECRUTADOR TAMBÉM TEM CURRÍCULO ----------
+cookie = ''
+await login('recrutador@akivagas.com')
+check('recrutador acessa o próprio currículo', await call('/resume'), 200)
+const recruiterResume = (await call('/resume')).data.resume
+console.log(
+  `      recrutador: slug=${recruiterResume.slug} experiências=${recruiterResume.experiences.length} formações=${recruiterResume.educations.length} skills=${recruiterResume.skills.length}`,
+)
+check('currículo público do recrutador', await call(`/resume/public/${recruiterResume.slug}`), 200)
+check(
+  'recrutador se candidata a uma vaga',
+  await call('/jobs/8/apply', { method: 'POST', body: { coverNote: 'Teste de candidatura do recrutador.' } }),
+  201,
+)
+check('recrutador vê as próprias candidaturas', await call('/dashboard/candidate'), 200)
 
 // ---------- LEITURA (candidato) ----------
 cookie = ''
@@ -135,6 +148,18 @@ check('remove certificação do teste', await call(`/resume/certifications/${cer
 check('item de outro usuário devolve 404', await call('/resume/experiences/999999', { method: 'DELETE' }), 404)
 
 // ---------- RESTAURAÇÃO ----------
+{
+  // remove a candidatura criada pelo teste (recrutador na vaga 8)
+  const { default: Database } = await import('better-sqlite3')
+  const db = new Database('data/akivagas.db')
+  db.prepare(
+    `DELETE FROM applications
+     WHERE job_id = 8
+       AND applicant_id = (SELECT id FROM users WHERE email = 'recrutador@akivagas.com')`,
+  ).run()
+  db.close()
+}
+
 await call('/resume/profile', {
   method: 'PATCH',
   body: {
