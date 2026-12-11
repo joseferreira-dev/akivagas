@@ -28,6 +28,13 @@ export interface ListItem {
   item: string
 }
 
+/** Uma etapa do processo seletivo da vaga. */
+export interface JobStage {
+  id: number
+  title: string
+  description: string
+}
+
 export interface Job {
   id: number
   title: string
@@ -44,6 +51,7 @@ export interface Job {
   description: string
   requirements: ListItem[]
   benefits: ListItem[]
+  stages: JobStage[]
   status: 'active' | 'paused' | 'closed'
   createdAt: string
 }
@@ -95,7 +103,13 @@ export interface Application {
   id: number
   status: 'submitted' | 'reviewing' | 'interview' | 'accepted' | 'rejected'
   createdAt: string
-  job: { id: number; title: string; companyName: string | null; slug?: string | null } | null
+  job: {
+    id: number
+    title: string
+    companyName: string | null
+    slug?: string | null
+    stages?: JobStage[]
+  } | null
 }
 
 export type ApplicationStatus = Application['status']

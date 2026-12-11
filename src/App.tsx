@@ -8,6 +8,7 @@ import CompanyProfile from './pages/CompanyProfile'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
 import JobDetail from './pages/JobDetail'
+import JobEdit from './pages/JobEdit'
 import Jobs from './pages/Jobs'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
@@ -56,6 +57,7 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['recruiter', 'company']} />}>
           <Route path="/dashboard/staff" element={<StaffDashboard />} />
           <Route path="/dashboard/post-job" element={<PostJob />} />
+          <Route path="/dashboard/jobs/:slug/edit" element={<JobEdit />} />
           <Route path="/dashboard/team" element={<Team />} />
         </Route>
 

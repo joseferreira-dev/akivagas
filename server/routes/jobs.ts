@@ -18,6 +18,29 @@ function text(value: unknown, max = 2000): string {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
 
+/** Lê e valida as etapas do processo seletivo enviadas pelo formulário. */
+function readStages(raw: unknown): { value: string; error?: string } {
+  if (raw === undefined || raw === null) return { value: '' }
+  if (!Array.isArray(raw)) return { value: '', error: 'Etapas inválidas.' }
+
+  const stages = raw
+    .slice(0, 12)
+    .map((entry) => {
+      const source = (entry ?? {}) as { title?: unknown; description?: unknown }
+      return {
+        title: text(source.title, 140),
+        description: text(source.description, 600),
+      }
+    })
+    .filter((stage) => stage.title || stage.description)
+
+  if (stages.some((stage) => !stage.title)) {
+    return { value: '', error: 'Informe o título de todas as etapas.' }
+  }
+
+  return { value: JSON.stringify(stages) }
+}
+
 function uniqueSlug(base: string) {
   const root = slugify(base) || 'vaga'
   let slug = root
@@ -147,11 +170,13 @@ jobsRouter.post('/', requirePermission('postJobs'), (req, res) => {
   const experienceLevel = text(req.body?.experienceLevel, 20)
   const salaryMin = Number(text(req.body?.salaryMin, 12)) || null
   const salaryMax = Number(text(req.body?.salaryMax, 12)) || null
+  const stages = readStages(req.body?.stages)
 
   const fieldErrors: Record<string, string> = {}
   if (!title) fieldErrors.title = 'Informe o título da vaga.'
   if (!location) fieldErrors.location = 'Informe a localização.'
   if (!description) fieldErrors.description = 'Descreva a vaga.'
+  if (stages.error) fieldErrors.stages = stages.error
   if (workMode && !['on-site', 'hybrid', 'remote'].includes(workMode))
     fieldErrors.workMode = 'Modelo de trabalho inválido.'
   if (
@@ -173,8 +198,8 @@ jobsRouter.post('/', requirePermission('postJobs'), (req, res) => {
     .prepare(
       `INSERT INTO jobs (
          title, slug, company_name, company_id, posted_by, location, work_mode,
-         employment_type, experience_level, salary_min, salary_max, description, status
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
+         employment_type, experience_level, salary_min, salary_max, description, stages, status
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')`,
     )
     .run(
       title,
@@ -189,6 +214,7 @@ jobsRouter.post('/', requirePermission('postJobs'), (req, res) => {
       salaryMin,
       salaryMax,
       description,
+      stages.value,
     )
 
   const job = db.prepare('SELECT * FROM jobs WHERE id = ?').get(Number(info.lastInsertRowid)) as
@@ -196,6 +222,92 @@ jobsRouter.post('/', requirePermission('postJobs'), (req, res) => {
     | undefined
 
   res.status(201).json({ message: 'Sua vaga está no ar.', job: job ? toJobDto(job) : null })
+})
+
+// Edição de uma vaga já publicada (empresa/recrutador com permissão de publicar)
+jobsRouter.patch('/:slug', requirePermission('postJobs'), (req, res) => {
+  const staff = req.staff!
+  const job = db
+    .prepare('SELECT * FROM jobs WHERE slug = ? AND company_id = ?')
+    .get(text(req.params.slug, 160), staff.company.id) as JobRow | undefined
+
+  if (!job) {
+    res.status(404).json({ message: 'Vaga não encontrada na sua empresa.' })
+    return
+  }
+
+  const body = (req.body ?? {}) as Record<string, unknown>
+  const assignments: string[] = []
+  const params: unknown[] = []
+  const fieldErrors: Record<string, string> = {}
+
+  const push = (column: string, value: unknown) => {
+    assignments.push(`${column} = ?`)
+    params.push(value)
+  }
+
+  if ('title' in body) {
+    const title = text(body.title, 140)
+    if (!title) fieldErrors.title = 'Informe o título da vaga.'
+    else push('title', title)
+  }
+  if ('location' in body) {
+    const location = text(body.location, 140)
+    if (!location) fieldErrors.location = 'Informe a localização.'
+    else push('location', location)
+  }
+  if ('description' in body) {
+    const description = text(body.description, 3000)
+    if (!description) fieldErrors.description = 'Descreva a vaga.'
+    else push('description', description)
+  }
+  if ('workMode' in body) {
+    const value = text(body.workMode, 20)
+    if (!['on-site', 'hybrid', 'remote'].includes(value))
+      fieldErrors.workMode = 'Modelo de trabalho inválido.'
+    else push('work_mode', value)
+  }
+  if ('employmentType' in body) {
+    const value = text(body.employmentType, 20)
+    if (!['full-time', 'part-time', 'contract', 'internship'].includes(value))
+      fieldErrors.employmentType = 'Tipo de contratação inválido.'
+    else push('employment_type', value)
+  }
+  if ('experienceLevel' in body) {
+    const value = text(body.experienceLevel, 20)
+    if (!['entry', 'mid', 'senior', 'lead'].includes(value))
+      fieldErrors.experienceLevel = 'Nível de experiência inválido.'
+    else push('experience_level', value)
+  }
+
+  let salaryMin: number | null = job.salary_min
+  let salaryMax: number | null = job.salary_max
+  if ('salaryMin' in body) salaryMin = Number(text(body.salaryMin, 12)) || null
+  if ('salaryMax' in body) salaryMax = Number(text(body.salaryMax, 12)) || null
+  if (salaryMin && salaryMax && salaryMax < salaryMin)
+    fieldErrors.salaryMax = 'O salário máximo deve ser maior que o mínimo.'
+  if ('salaryMin' in body) push('salary_min', salaryMin)
+  if ('salaryMax' in body) push('salary_max', salaryMax)
+
+  if ('stages' in body) {
+    const stages = readStages(body.stages)
+    if (stages.error) fieldErrors.stages = stages.error
+    else push('stages', stages.value)
+  }
+
+  if (Object.keys(fieldErrors).length) {
+    res.status(400).json({ message: 'Confira os campos destacados.', fieldErrors })
+    return
+  }
+
+  if (!assignments.length) {
+    res.json({ message: 'Nada para atualizar.', job: toJobDto(job) })
+    return
+  }
+
+  db.prepare(`UPDATE jobs SET ${assignments.join(', ')} WHERE id = ?`).run(...params, job.id)
+  const updated = db.prepare('SELECT * FROM jobs WHERE id = ?').get(job.id) as JobRow
+  res.json({ message: 'Vaga atualizada.', job: toJobDto(updated) })
 })
 
 jobsRouter.post('/:id/apply', requireAuth, requireRole('candidate', 'recruiter'), (req, res) => {

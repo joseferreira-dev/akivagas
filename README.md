@@ -91,6 +91,10 @@ scripts/            checagem de renderização e teste da API
   botão de volta aos resultados
 - **Busca de vagas** com filtros por palavra-chave, localização e tipo de contratação
 - **Detalhe da vaga** com requisitos, benefícios, candidatura e vagas semelhantes
+- **Etapas do processo seletivo por vaga** (título + descrição): o candidato vê o
+  processo completo na vaga e, em *Minhas candidaturas*, em que etapa está a sua
+  candidatura; o recrutador monta as etapas ao publicar ou pela página **Editar vaga**
+  e acompanha o processo no painel
 - **Página própria da empresa**: perfil da empresa (nome, segmento, localização, site,
   descrição) montado pela própria conta Empresa em `/dashboard/company` — apresentação,
   missão e valores, **benefícios**, **destaques em números** e **redes sociais**, com

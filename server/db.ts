@@ -174,6 +174,8 @@ ensureColumn('companies', 'social', "TEXT NOT NULL DEFAULT '[]'")
 if (ensureColumn('companies', 'page_published', 'INTEGER NOT NULL DEFAULT 0')) {
   db.exec('UPDATE companies SET page_published = 1')
 }
+// Etapas do processo seletivo de cada vaga
+ensureColumn('jobs', 'stages', "TEXT NOT NULL DEFAULT '[]'")
 // Empresas sem conta dona são as de demonstração (semeadas): sempre publicadas.
 db.exec('UPDATE companies SET page_published = 1 WHERE owner_id IS NULL AND page_published = 0')
 

@@ -123,6 +123,32 @@ export default function JobDetailContent({ slug, basePath = '/jobs', backTo }: P
             </div>
 
             <article className="space-y-10 py-10">
+              {job.stages.length > 0 && (
+                <section>
+                  <h2 className="text-xl font-semibold">Etapas do processo seletivo</h2>
+                  <p className="mt-2 text-sm text-[#757575]">
+                    O caminho da sua candidatura, do envio até a proposta.
+                  </p>
+                  <ol className="mt-5 space-y-4">
+                    {job.stages.map((stage, index) => (
+                      <li className="flex gap-4" key={stage.id}>
+                        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#005ddc] text-sm font-semibold text-white">
+                          {index + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-medium text-[#222]">{stage.title}</p>
+                          {stage.description && (
+                            <p className="mt-1 text-sm leading-6 text-[#515151]">
+                              {stage.description}
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
               <section>
                 <h2 className="text-xl font-semibold">Visão geral</h2>
                 <p className="mt-4 leading-7 text-[#515151]">{job.description}</p>

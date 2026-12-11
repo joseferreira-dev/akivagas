@@ -12,6 +12,7 @@ import {
 import type {
   Applicant,
   ApplicationStatus,
+  JobStage,
   Permissions,
   StaffOverview,
 } from '../lib/types'
@@ -37,7 +38,7 @@ const permissionLabels: Array<{ key: keyof Permissions; label: string }> = [
 ]
 
 interface FunnelData {
-  job: { id: number; title: string; slug: string }
+  job: { id: number; title: string; slug: string; stages: JobStage[] }
   applicants: Applicant[]
   byStatus: Record<string, number>
 }
@@ -217,17 +218,26 @@ export default function StaffDashboardPage() {
                     </Link>
                     <p className="mt-1 text-xs text-[#757575]">
                       {job.location} · {employmentLabel(job.employmentType)} ·{' '}
-                      {job.applicants} candidato(s) · {formatDate(job.createdAt)}
+                      {job.stages.length} etapa(s) · {job.applicants} candidato(s) ·{' '}
+                      {formatDate(job.createdAt)}
                     </p>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <button
-                      className="text-xs font-medium text-[#005ddc] hover:underline"
+                      className="cursor-pointer text-xs font-medium text-[#005ddc] hover:underline"
                       onClick={() => setJobSlug(job.slug)}
                       type="button"
                     >
                       Ver candidatos
                     </button>
+                    {canPostJobs && (
+                      <Link
+                        className="text-xs font-medium text-[#005ddc] hover:underline"
+                        to={`/dashboard/jobs/${job.slug}/edit`}
+                      >
+                        Editar
+                      </Link>
+                    )}
                     <span
                       className={`rounded-full px-3 py-1 text-xs font-medium ${jobStatusStyles[job.status] ?? ''}`}
                     >
@@ -235,7 +245,7 @@ export default function StaffDashboardPage() {
                     </span>
                     {canPostJobs && (
                       <button
-                        className="text-xs font-medium text-[#515151] hover:text-[#222] hover:underline"
+                        className="cursor-pointer text-xs font-medium text-[#515151] hover:text-[#222] hover:underline"
                         onClick={() => toggleJobStatus(job.id, job.status)}
                         type="button"
                       >
@@ -292,6 +302,51 @@ export default function StaffDashboardPage() {
             {!canViewCandidates && (
               <p className="mt-3 text-xs leading-5 text-[#757575]">
                 A sua empresa ainda não concedeu o acesso a candidatos para o seu usuário.
+              </p>
+            )}
+          </section>
+
+          <section className="rounded-xl border border-[#ededed] bg-white p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold">Etapas do processo</h2>
+              {funnel && canPostJobs && (
+                <Link
+                  className="text-xs font-medium text-[#005ddc] hover:underline"
+                  to={`/dashboard/jobs/${funnel.job.slug}/edit`}
+                >
+                  Editar
+                </Link>
+              )}
+            </div>
+
+            {funnel ? (
+              funnel.job.stages.length ? (
+                <ol className="mt-4 space-y-3">
+                  {funnel.job.stages.map((stage, index) => (
+                    <li className="flex gap-3" key={stage.id}>
+                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#005ddc] text-[11px] font-semibold text-white">
+                        {index + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-[#222]">{stage.title}</p>
+                        {stage.description && (
+                          <p className="mt-0.5 text-xs leading-5 text-[#757575]">
+                            {stage.description}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="mt-3 text-xs leading-5 text-[#757575]">
+                  Esta vaga foi publicada sem etapas detalhadas. Use “Editar” para adicionar o
+                  processo seletivo.
+                </p>
+              )
+            ) : (
+              <p className="mt-3 text-xs leading-5 text-[#757575]">
+                Selecione uma vaga acima para ver o processo seletivo que os candidatos veem.
               </p>
             )}
           </section>

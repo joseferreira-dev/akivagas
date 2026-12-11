@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardShell from '../components/DashboardShell'
 import JobCard from '../components/JobCard'
+import StageProgress from '../components/StageProgress'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { applicationStatusLabel, formatDate } from '../lib/format'
@@ -138,6 +139,13 @@ export default function CandidateDashboardPage() {
                     <p className="mt-1 truncate text-xs text-[#757575]">
                       {application.job?.companyName ?? 'Empresa'} · {formatDate(application.createdAt)}
                     </p>
+                    {application.job?.stages && application.job.stages.length > 0 && (
+                      <StageProgress
+                        stages={application.job.stages}
+                        status={application.status}
+                        variant="compact"
+                      />
+                    )}
                   </div>
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-medium ${

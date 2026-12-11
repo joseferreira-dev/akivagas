@@ -33,6 +33,7 @@ check('candidato vê o próprio painel', await call('/dashboard/candidate'), 200
 check('candidato NÃO acessa o painel da empresa', await call('/dashboard/staff'), 403)
 check('candidato NÃO acessa a equipe', await call('/dashboard/team'), 403)
 check('candidato NÃO publica vaga', await call('/jobs', { method: 'POST', body: { title: 'X', location: 'Y', description: 'Z' } }), 403)
+check('candidato NÃO edita vaga', await call('/jobs/desenvolvedor-front-end-react-nubank', { method: 'PATCH', body: { title: 'Hackeado' } }), 403)
 check('candidato não vê candidatos de vaga', await call('/applications/job/desenvolvedor-front-end-react-nubank'), 403)
 const byLocation = check('busca do painel encontra vaga por localização', await call('/jobs?q=remoto'), 200)
 console.log(`      "remoto" → ${byLocation.total} vaga(s)`)
@@ -65,9 +66,37 @@ if (appId) {
   console.log('FALHA  funil sem candidatos para mover')
   failures++
 }
-check('recrutador publica vaga na empresa', await call('/jobs', { method: 'POST', body: { title: 'Engenheiro(a) de Dados', location: 'Remoto', description: 'Pipelines e modelagem.', workMode: 'remote', employmentType: 'full-time', experienceLevel: 'mid', salaryMin: 9000, salaryMax: 14000 } }), 201)
+check('recrutador publica vaga na empresa', await call('/jobs', { method: 'POST', body: { title: 'Engenheiro(a) de Dados', location: 'Remoto', description: 'Pipelines e modelagem.', workMode: 'remote', employmentType: 'full-time', experienceLevel: 'mid', salaryMin: 9000, salaryMax: 14000, stages: [{ title: 'Inscrição', description: 'Envie o currículo.' }, { title: 'Entrevista técnica', description: 'Conversa com o time.' }, { title: 'Proposta', description: '' }] } }), 201)
 const posted = await call('/jobs/engenheiro-a-de-dados-nubank')
-console.log(`      vaga publicada em: ${posted.data.job?.companyName}`)
+console.log(`      vaga publicada em: ${posted.data.job?.companyName} | etapas=${posted.data.job?.stages?.length}`)
+check(
+  'vaga criada mantém as etapas',
+  { status: (posted.data.job?.stages?.length ?? 0) === 3 ? 200 : 404 },
+  200,
+)
+check(
+  'edita as etapas da vaga',
+  await call('/jobs/engenheiro-a-de-dados-nubank', {
+    method: 'PATCH',
+    body: {
+      stages: [
+        { title: 'Cadastro rápido', description: 'Formulário de 2 minutos.' },
+        { title: 'Desafio prático', description: 'Entrega em até 5 dias.' },
+      ],
+    },
+  }),
+  200,
+)
+const edited = await call('/jobs/engenheiro-a-de-dados-nubank')
+console.log(`      etapas após edição: ${(edited.data.job?.stages ?? []).map((s) => s.title).join(' → ')}`)
+check(
+  'etapa sem título é recusada',
+  await call('/jobs/engenheiro-a-de-dados-nubank', {
+    method: 'PATCH',
+    body: { stages: [{ title: '', description: 'sem título' }] },
+  }),
+  400,
+)
 check('recrutador NÃO gerencia a equipe', await call('/dashboard/team'), 403)
 check('recrutador NÃO altera permissões', await call(`/dashboard/team/${recruiterId}`, { method: 'PATCH', body: { postJobs: false } }), 403)
 

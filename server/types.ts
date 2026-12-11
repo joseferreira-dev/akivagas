@@ -73,6 +73,7 @@ export interface JobRow {
   description: string
   requirements: string
   benefits: string
+  stages: string
   status: 'active' | 'paused' | 'closed'
   created_at: string
 }
@@ -103,6 +104,13 @@ export interface ListItem {
   item: string
 }
 
+/** Uma etapa do processo seletivo da vaga. */
+export interface Stage {
+  id: number
+  title: string
+  description: string
+}
+
 export interface JobDto {
   id: number
   title: string
@@ -119,6 +127,7 @@ export interface JobDto {
   description: string
   requirements: ListItem[]
   benefits: ListItem[]
+  stages: Stage[]
   status: JobRow['status']
   createdAt: string
 }
@@ -134,6 +143,26 @@ export function parseList(value: string): ListItem[] {
           : { id: index + 1, item: String((entry as { item?: string }).item ?? '') },
       )
       .filter((entry) => entry.item.trim().length > 0)
+  } catch {
+    return []
+  }
+}
+
+/** Converte o JSON das etapas em lista com id posicional. */
+export function parseStages(value: string): Stage[] {
+  try {
+    const parsed: unknown = JSON.parse(value || '[]')
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .map((entry, index) => {
+        const source = (entry ?? {}) as { title?: unknown; description?: unknown }
+        return {
+          id: index + 1,
+          title: typeof source.title === 'string' ? source.title.trim() : '',
+          description: typeof source.description === 'string' ? source.description.trim() : '',
+        }
+      })
+      .filter((stage) => stage.title.length > 0)
   } catch {
     return []
   }
@@ -156,6 +185,7 @@ export function toJobDto(row: JobRow): JobDto {
     description: row.description,
     requirements: parseList(row.requirements),
     benefits: parseList(row.benefits),
+    stages: parseStages(row.stages),
     status: row.status,
     createdAt: row.created_at,
   }

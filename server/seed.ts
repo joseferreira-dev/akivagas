@@ -454,10 +454,44 @@ const jobs: SeedJob[] = [
   },
 ]
 
+interface SeedStage {
+  title: string
+  description: string
+}
+
+const stageInscricao: SeedStage = {
+  title: 'Inscrição',
+  description: 'Envie o seu currículo pelo AkiVagas em poucos cliques.',
+}
+const stageAnalise: SeedStage = {
+  title: 'Análise de perfil',
+  description: 'O time avalia o encaixe da sua experiência com a vaga — até 5 dias úteis.',
+}
+const stageRh: SeedStage = {
+  title: 'Entrevista com RH',
+  description: 'Conversa de 30 minutos sobre a sua trajetória, expectativas e cultura da empresa.',
+}
+const stageTecnica: SeedStage = {
+  title: 'Entrevista técnica',
+  description: 'Discussão prática com o time da área, por vídeo ou presencial.',
+}
+const stageProposta: SeedStage = {
+  title: 'Proposta',
+  description: 'Retorno com feedback construtivo e proposta de contratação.',
+}
+
+/** Processo seletivo padrão das vagas de demonstração. */
+function stagesFor(job: Pick<SeedJob, 'employmentType' | 'experienceLevel'>): SeedStage[] {
+  const steps = [stageInscricao, stageAnalise, stageRh]
+  const isEntry = job.experienceLevel === 'entry' || job.employmentType === 'internship'
+  if (!isEntry) steps.push(stageTecnica)
+  steps.push(stageProposta)
+  return steps
+}
+
 export function seedIfEmpty() {
   const jobCount = db.prepare('SELECT COUNT(*) AS count FROM jobs').get() as { count: number }
   if (jobCount.count > 0) return
-
   const insertCompany = db.prepare(
     `INSERT INTO companies (name, slug, industry, location, website, description)
      VALUES (@name, @slug, @industry, @location, @website, @description)`,
@@ -465,10 +499,12 @@ export function seedIfEmpty() {
   const insertJob = db.prepare(
     `INSERT INTO jobs (
        title, slug, company_name, company_id, location, work_mode, employment_type,
-       experience_level, salary_min, salary_max, description, requirements, benefits, status
+       experience_level, salary_min, salary_max, description, requirements, benefits,
+       stages, status
      ) VALUES (
        @title, @slug, @companyName, @companyId, @location, @workMode, @employmentType,
-       @experienceLevel, @salaryMin, @salaryMax, @description, @requirements, @benefits, 'active'
+       @experienceLevel, @salaryMin, @salaryMax, @description, @requirements, @benefits,
+       @stages, 'active'
      )`,
   )
 
@@ -484,6 +520,7 @@ export function seedIfEmpty() {
         companyId: companyIdByName.get(job.companyName) ?? null,
         requirements: JSON.stringify(job.requirements),
         benefits: JSON.stringify(job.benefits),
+        stages: JSON.stringify(stagesFor(job)),
       })
     }
   })

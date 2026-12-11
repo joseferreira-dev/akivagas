@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { getStaffContext as getStaff, requireAuth, requirePermission, requireRole } from '../auth.js'
 import { db } from '../db.js'
-import { parsePermissions, toJobDto, type JobRow } from '../types.js'
+import { parsePermissions, parseStages, toJobDto, type JobRow } from '../types.js'
 
 export const dashboardRouter = Router()
 
@@ -13,6 +13,7 @@ interface ApplicationView {
   title: string | null
   company_name: string | null
   slug: string | null
+  stages: string | null
 }
 
 dashboardRouter.get('/candidate', requireAuth, requireRole('candidate', 'recruiter'), (req, res) => {
@@ -20,7 +21,7 @@ dashboardRouter.get('/candidate', requireAuth, requireRole('candidate', 'recruit
 
   const applications = db
     .prepare(
-      `SELECT a.id, a.status, a.created_at, a.job_id, j.title, j.company_name, j.slug
+      `SELECT a.id, a.status, a.created_at, a.job_id, j.title, j.company_name, j.slug, j.stages
        FROM applications a
        LEFT JOIN jobs j ON j.id = a.job_id
        WHERE a.applicant_id = ?
@@ -48,7 +49,13 @@ dashboardRouter.get('/candidate', requireAuth, requireRole('candidate', 'recruit
       status: item.status,
       createdAt: item.created_at,
       job: item.title
-        ? { id: item.job_id, title: item.title, companyName: item.company_name, slug: item.slug }
+        ? {
+            id: item.job_id,
+            title: item.title,
+            companyName: item.company_name,
+            slug: item.slug,
+            stages: parseStages(item.stages ?? '[]'),
+          }
         : null,
     })),
     savedJobs: saved.map(toJobDto),
