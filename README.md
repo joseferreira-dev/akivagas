@@ -5,14 +5,37 @@
 O projeto antigo (HTML/CSS/JS estático) foi substituído por uma aplicação full-stack com
 visual e estrutura reformulados, inspirados no site de referência.
 
-## Stack
+## Tecnologias
 
-| Camada    | Tecnologia |
-| --------- | ---------- |
-| Frontend  | React 19 + TypeScript + Vite + React Router 7 + Tailwind CSS 4 |
-| Backend   | Node.js + Express 5 + TypeScript |
-| Banco     | SQLite (better-sqlite3) |
-| Auth      | JWT em cookie httpOnly + bcrypt |
+Ícones de [Devicon](https://devicons.dev/).
+
+### Frontend
+
+| React 19 | Vite 7 | Tailwind CSS 4 | HTML5 | CSS3 |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" height="46" alt="React" /> | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitejs/vitejs-original.svg" height="46" alt="Vite" /> | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg" height="46" alt="Tailwind CSS" /> | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" height="46" alt="HTML5" /> | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" height="46" alt="CSS3" /> |
+
+### Linguagens
+
+| TypeScript 5 | JavaScript (ES2022) |
+| :---: | :---: |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" height="46" alt="TypeScript" /> | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" height="46" alt="JavaScript" /> |
+
+### Backend e dados
+
+| Node.js 24 | Express 5 | SQLite |
+| :---: | :---: | :---: |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" height="46" alt="Node.js" /> | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg" height="46" alt="Express" /> | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sqlite/sqlite-original.svg" height="46" alt="SQLite" /> |
+
+### Ferramentas
+
+| Git | npm |
+| :---: | :---: |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" height="46" alt="Git" /> | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/npm/npm-original.svg" height="46" alt="npm" /> |
+
+Também fazem parte do projeto: **React Router 7** (roteamento), **better-sqlite3** (driver do
+SQLite), **JWT em cookie httpOnly + bcrypt** (autenticação) e **tsx** (execução do TypeScript
+no servidor).
 
 ## Como rodar
 
